@@ -184,4 +184,18 @@ class ReportController extends Controller
     }, 'report-'.$type.'.xlsx');
 }
 
+    public function exportPdf(Request $request)
+    {
+        ini_set('memory_limit', '-1');
+        ini_set('max_execution_time', 300);
+        $type = $request->query('type', 'daily');
+        $data = $this->getReportData($type, $request->query('start'), $request->query('end'));
+        
+        $data['date'] = Carbon::now()->format('d M Y H:i');
+
+        $pdf = Pdf::loadView('sales', $data);
+        
+        return $pdf->download('report-'.$type.'.pdf');
+    }
+
 }
